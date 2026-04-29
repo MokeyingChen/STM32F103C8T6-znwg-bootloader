@@ -17,7 +17,9 @@ void App_bootloader_check_update(void)
     // Int_w25q64_read_data_with_32addr(FLASH_META1_ADDR,meta_app1_buff,8);
     // uint32_t app1_crc=(meta_app1_buff[0]<<24)|(meta_app1_buff[1]<<16)|(meta_app1_buff[2]<<8)|meta_app1_buff[3];
     // uint32_t app1_size=(meta_app1_buff[4]<<24)|(meta_app1_buff[5]<<16)|(meta_app1_buff[6]<<8)|meta_app1_buff[7];
-    // printf("app1_crc=%d,app1_size=%d\r\n",app1_crc,app1_size);
+    // uint8_t app1_ver[OTA_VER_MAX_LEN]={0};
+    // memcpy(app1_ver,meta_app1_buff+8,OTA_VER_MAX_LEN);
+    // printf("app1_crc=%d,app1_size=%d,app1_ver=%s\r\n",app1_crc,app1_size,app1_ver);
     
 
     printf("bootloader start\r\n");
@@ -92,6 +94,7 @@ void App_bootloader_check_default(void)
 uint8_t meta_app_buff[9];
 uint32_t app_crc=0;
 uint32_t app_size=0;
+uint8_t app_ver[OTA_VER_MAX_LEN]={0};
 //
 uint8_t flash_data_buff[1025]={0};
 
@@ -101,6 +104,11 @@ uint8_t flash_data_buff[1025]={0};
     Int_w25q64_read_data_with_32addr( app_addr,meta_app_buff,8);
     app_crc=(meta_app_buff[0]<<24)|(meta_app_buff[1]<<16)|(meta_app_buff[2]<<8)|meta_app_buff[3];
     app_size=(meta_app_buff[4]<<24)|(meta_app_buff[5]<<16)|(meta_app_buff[6]<<8)|meta_app_buff[7];
+    for(uint8_t i=0;i<OTA_VER_MAX_LEN;i++)
+    {
+        app_ver[i]=meta_app_buff[i+8];
+    }
+    
     // if(app_addr<APP_START_ADDR_MIN)
     // {
     //     printf("app start addr error\r\n");
@@ -204,82 +212,89 @@ void App_bootloader_update(void)
         printf("updateing app...\r\n");
         if(App_update_write_app_flash(FLASH_META2_ADDR))
         {
-            printf("update app failed\r\n");
+            printf("update pack check error\r\n");
             AT24C02_WriteByte(CHECK_UPDATE_ADDR,BOOT_NO_UPDATE);
             return;
         }
-        printf("update app ok\r\n");
-        // if(App_update_check_app_crc())
-        // {
+        printf("update pack download ok,check crc...\r\n");
 
-        //提取crc并保存
-        uint8_t meta_app_buff[8];
-        app_crc=App_crc_cal(APP_START_ADDR,app_size);
-        Int_w25q64_erase_sector((uint8_t)(FLASH_META2_ADDR>>16),0);
-   //1.2写入元数据
-   meta_app_buff[0]=(app_crc>>24)&0xFF;
-   meta_app_buff[1]=(app_crc>>16)&0xFF;
-   meta_app_buff[2]=(app_crc>>8)&0xFF;
-   meta_app_buff[3]=(app_crc)&0xFF;
-   meta_app_buff[4]=(app_size>>24)&0xFF;
-   meta_app_buff[5]=(app_size>>16)&0xFF;
-   meta_app_buff[6]=(app_size>>8)&0xFF;
-   meta_app_buff[7]=app_size&0xFF;
-   Int_w25q64_write_data_with_32addr(FLASH_META2_ADDR,meta_app_buff,8);
+         if(App_update_check_app_crc(app_size,app_crc))
+         {
+
+        // //提取crc并保存
+        // uint8_t meta_app_buff[8];
+        // app_crc=App_crc_cal(APP_START_ADDR,app_size);
+        // Int_w25q64_erase_sector((uint8_t)(FLASH_META2_ADDR>>16),0);
+        // //1.2写入元数据
+        // meta_app_buff[0]=(app_crc>>24)&0xFF;
+        // meta_app_buff[1]=(app_crc>>16)&0xFF;
+        // meta_app_buff[2]=(app_crc>>8)&0xFF;
+        // meta_app_buff[3]=(app_crc)&0xFF;
+        // meta_app_buff[4]=(app_size>>24)&0xFF;
+        // meta_app_buff[5]=(app_size>>16)&0xFF;
+        // meta_app_buff[6]=(app_size>>8)&0xFF;
+        // meta_app_buff[7]=app_size&0xFF;
+        // Int_w25q64_write_data_with_32addr(FLASH_META2_ADDR,meta_app_buff,8);
             //更新标志位
             HAL_Delay(100);
-          AT24C02_WriteByte(CHECK_UPDATE_ADDR,BOOT_COVER);
+          AT24C02_WriteByte(CHECK_UPDATE_ADDR,BOOT_NO_UPDATE);
           HAL_Delay(100);
-          AT24C02_WriteByte(IGDE_RESET_COUNT_ADDR,0);
+          Igde_and_update_count_rst();
+          HAL_Delay(100);
+          Current_VER_Write(app_ver);
         //   HAL_Delay(100);
         //   OTA_InfoCB_Read();
         //   memcpy(OTA_current_version,ota_info.ota_ver,OTA_VER_MAX_LEN);
         //   HAL_Delay(100);
         //   AT24C02_WriteBytes(OTA_VER_ADDR,OTA_current_version,OTA_VER_MAX_LEN);
 
-          //如果校验成功1.直接覆盖备份区2.在执行程序时覆盖备份区。后续更新!!!///////////
-        // }
-        // else
-        // {
-        //     HAL_Delay(100);
-        //     uint8_t retry_count=AT24C02_ReadByte(RETRY_UPDATE_COUNT_ADDR);
-        //     if(retry_count<RETRY_UPDATE_COUNT_MAX)
-        //     {
-        //         retry_count++;
-        //         printf("update failed:%d,reset",retry_count);
-        //         HAL_Delay(100);
-        //         AT24C02_WriteByte(RETRY_UPDATE_COUNT_ADDR,retry_count);
-        //         NVIC_SystemReset();
-        //     }
-        //     else
-        //     {
-        //         printf("Unable to update,max retry count\r\n");
-        //         HAL_Delay(100);
-        //         AT24C02_WriteByte(CHECK_UPDATE_ADDR,BOOT_UNABLE_UPDATE);
-        //         HAL_Delay(100);
-        //         AT24C02_WriteByte(RETRY_UPDATE_COUNT_ADDR,0);
-        //         NVIC_SystemReset();
-        //     }
-        // }
-        
-
+          //如果校验成功,正常启动。。在下一次更新时在将更新区覆盖备份区
+         }
+         else
+         {
+             HAL_Delay(100);
+             uint8_t retry_count=AT24C02_ReadByte(RETRY_UPDATE_COUNT_ADDR);
+             if(retry_count<RETRY_UPDATE_COUNT_MAX)
+             {
+                 retry_count++;
+                 printf("update failed:%d,reset",retry_count);
+                 HAL_Delay(100);
+                 AT24C02_WriteByte(RETRY_UPDATE_COUNT_ADDR,retry_count);
+                 NVIC_SystemReset();
+             }
+             else
+             {
+                 printf("Unable to update,max retry count\r\n");
+                 HAL_Delay(100);
+                 AT24C02_WriteByte(CHECK_UPDATE_ADDR,BOOT_UNABLE_UPDATE);
+                 HAL_Delay(100);
+                 Igde_and_update_count_rst();
+                 NVIC_SystemReset();
+             }
+         }
     }
     else if(app_boot_update_status==BOOT_UNABLE_UPDATE)
     {
         //从外部flash的备份区回滚应用程序
-        printf("rollback app...\r\n");
-        App_update_write_app_flash(FLASH_META1_ADDR);
-        if(App_update_check_app_crc(app_size,app_crc))
-        {
-            //擦除标志位
-            HAL_Delay(100);
-          AT24C02_WriteByte(CHECK_UPDATE_ADDR,BOOT_NO_UPDATE);
-          printf("rollback app ok\r\n");
-        }else{
-            //失败进入出厂程序
-            printf("rollback app failed\r\n");
-            app_boot_update_status = BOOT_RESET;
-        }
+        printf("unable update,rollback app...\r\n");
+         App_Version_Rollback();
+
+        // App_update_write_app_flash(FLASH_META1_ADDR);
+        // if(App_update_check_app_crc(app_size,app_crc))
+        // {
+        //     //擦除标志位
+        //     HAL_Delay(100);
+        //   AT24C02_WriteByte(CHECK_UPDATE_ADDR,BOOT_NO_UPDATE);
+        //   HAL_Delay(100);
+        //   AT24C02_WriteBytes(OTA_VER_ADDR,app_ver,OTA_VER_MAX_LEN);
+        //   HAL_Delay(100);
+        //   AT24C02_WriteByte(IGDE_RESET_COUNT_ADDR,0);
+        //   printf("rollback app ok\r\n");
+        // }else{
+        //     //失败进入出厂程序
+        //     printf("rollback app failed\r\n");
+        //     app_boot_update_status = BOOT_RESET;
+        // }
 
     }
     else if(app_boot_update_status==BOOT_RESET||app_boot_update_status==BOOT_BACKUP)
@@ -292,8 +307,9 @@ void App_bootloader_update(void)
     }
     else if(app_boot_update_status==0x55)
     {
-        App_Version_Rollback();
         printf("iwdg set and rollback app \r\n");
+        App_Version_Rollback();
+        
     }
     else
     {

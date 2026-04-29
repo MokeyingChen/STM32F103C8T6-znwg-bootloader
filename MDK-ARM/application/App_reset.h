@@ -12,19 +12,20 @@
 #include <string.h>
 
 #define rec_buff_len 128
-
 #define BOOTLOADER_TIMEOUT_MS 2000
 
 #define OTA_VER_MAX_LEN  8
-#define OTA_INFO_ADDR 0x10
-#define OTA_INFOCB_SIZE sizeof(OTA_InfoCB)
+#define FIRM_INFOCB_SIZE sizeof(FIRMWARE_InfoCB)
 //OTA版本号长度  格式: V1.0
 #define OTA_VERSION_LEN  4
 
 typedef struct
 {
-	uint8_t ota_ver[OTA_VER_MAX_LEN];
-}OTA_InfoCB;
+
+    uint32_t firm_crc;
+    uint32_t firm_size;
+	  uint8_t firm_ver[OTA_VER_MAX_LEN];
+}FIRMWARE_InfoCB;
 
 #define ONENET_INFO_ADDR 0x30
 #define ONENET_INFOCB_SIZE sizeof(Onenet_InfoCB)
@@ -46,6 +47,7 @@ typedef struct
 
    BOOTLOADER_STATUS_INIT_LEN,
    BOOTLOADER_STATUS_INIT_CRC,
+   BOOTLOADER_STATUS_INIT_VER,
    BOOTLOADER_STATUS_RUN,
    BOOTLOADER_STATUS_REC_DATA,
    BOOTLOADER_STATUS_CHECK_DATA,
@@ -54,15 +56,17 @@ typedef struct
  }Bootloader_status;
 
 
+extern uint8_t app_ver[OTA_VER_MAX_LEN];
+extern FIRMWARE_InfoCB firm_info;
 
-extern OTA_InfoCB ota_info;
 extern uint8_t OTA_current_version[OTA_VER_MAX_LEN];
 
-void OTA_InfoCB_Read(void);
-void OTA_VER_Read(void);
-
+void Flash_VER_Read(uint32_t addr);
+void Current_VER_Read(void);  
+void Current_VER_Write(uint8_t *ver);
+void Igde_and_update_count_rst(void);
 void App_Version_Rollback(void);
-  void Bootloader_Info(void);
+void Bootloader_Info(void);
 
  /**
   * @brief 初始化bootloader=> 打印日志启动
@@ -78,7 +82,7 @@ void App_Version_Rollback(void);
 
  void App_res_bootloader_run_crc(void);
 
- void App_backup_change_boot_mode(uint32_t app_id);
+ uint8_t App_backup_change_boot_mode(uint32_t app_id);
  /**
   * @brief 接收用户数据
   * 

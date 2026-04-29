@@ -3,6 +3,8 @@
 
 #include "spi.h"
 
+#define W25QXX_TYPE 64
+
 #define W25Q64_READ_ID 0x9F
 #define W25Q64_READ_STATUS_REG 0x05
 #define W25Q64_STATUS_REG_BUSY 0x01
@@ -10,8 +12,9 @@
 #define W25Q64_READ_DATA 0x03
 #define W25Q64_WRITE_ENABLE 0x06
 #define W25Q64_WRITE_DATA 0x02
-#define W25Q64_ERASE_SECTOR 0x20
 
+#define W25Q64_ERASE_SECTOR 0x20
+#define W25Q64_ERASE_BLOCK 0xD8 //64K块擦除
 
 
 void Int_w25q64_start(void);
@@ -39,4 +42,6 @@ void Int_w25q64_write_data(uint8_t block,uint8_t sector,uint8_t page,uint8_t add
 void Int_w25q64_write_data_with_32addr(uint32_t addr, uint8_t *data, uint16_t len);
 
 void Int_w25q64_erase_sector(uint8_t block,uint8_t sector);
+
+void Int_w25q64_erase_block(uint8_t block);
 #endif

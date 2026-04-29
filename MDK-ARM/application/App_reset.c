@@ -2,12 +2,17 @@
 
 extern uint8_t app_boot_update_status;
 
+uint8_t write_data_buff[257]={0};
+uint8_t w25q64_meta_buff[17]={0};
+
  uint8_t app_rec_start_buff[rec_buff_len]={0};
  uint16_t app_rec_start_len=0;
  // 应用程序接收数据总长度
  uint32_t app_rec_total_len=0;
  //接收到的crc
  uint32_t app_rec_crc=0;
+ //接收到的版本号
+ uint8_t app_rec_ver[8]={0};
  //发送完成标志
  uint8_t reset_flag=0;
 
@@ -18,7 +23,7 @@ extern uint8_t app_boot_update_status;
  Bootloader_status boot_status=BOOTLOADER_STATUS_INIT_LEN;
 
 
-OTA_InfoCB ota_info;
+FIRMWARE_InfoCB firm_info;
 Onenet_InfoCB onenet_info;
 uint8_t OTA_current_version[OTA_VER_MAX_LEN]={0};
 
@@ -61,23 +66,37 @@ void Onenet_Info_Printf(void)
     printf("---------------------------------------------------------------------\r\n\r\n");
 }
 
-void OTA_InfoCB_Read(void)
+void Flash_VER_Read(uint32_t addr)
 {
-    memset(&ota_info,0,OTA_INFOCB_SIZE);
-    AT24C02_ReadBytes(OTA_INFO_ADDR,(uint8_t*)&ota_info,OTA_INFOCB_SIZE);
+    Int_w25q64_read_data_with_32addr( addr,w25q64_meta_buff,FIRM_INFOCB_SIZE);
+    firm_info.firm_crc=(w25q64_meta_buff[0]<<24)|(w25q64_meta_buff[1]<<16)|(w25q64_meta_buff[2]<<8)|w25q64_meta_buff[3];
+    firm_info.firm_size=(w25q64_meta_buff[4]<<24)|(w25q64_meta_buff[5]<<16)|(w25q64_meta_buff[6]<<8)|w25q64_meta_buff[7];
+    memcpy(firm_info.firm_ver,w25q64_meta_buff+8,OTA_VER_MAX_LEN);
+    
 }
 
-void OTA_VER_Read(void)
+void Current_VER_Read(void)
 {
     memset(OTA_current_version,0,OTA_VER_MAX_LEN);
     AT24C02_ReadBytes(OTA_VER_ADDR,(uint8_t*)OTA_current_version,OTA_VER_MAX_LEN);
+}
+
+void Current_VER_Write(uint8_t *ver)
+{
+    AT24C02_WriteBytes(OTA_VER_ADDR,ver,OTA_VER_MAX_LEN);
+}
+
+void Igde_and_update_count_rst(void)
+{
+    uint8_t data[2]={0};
+    AT24C02_WriteBytes(RETRY_UPDATE_COUNT_ADDR,data,2);
 }
 
 void OTA_VER_Set(void)
 {
     while (1)
         {
-            printf("输入设置OTA版本号:\r\n");
+            printf("输入设置当前版本号:\r\n");
             printf("格式如下：\r\n");                                                           
 			printf("V1.0\r\n");
             HAL_UARTEx_ReceiveToIdle(&huart1,app_rec_start_buff,rec_buff_len,&app_rec_start_len,HAL_MAX_DELAY);
@@ -94,7 +113,7 @@ void OTA_VER_Set(void)
                     AT24C02_WriteBytes(OTA_VER_ADDR, OTA_current_version,OTA_VER_MAX_LEN);
                     // HAL_Delay(100);
                     // AT24C02_WriteBytes(OTA_INFO_ADDR,ota_info.ota_ver,OTA_VER_MAX_LEN);
-                    printf("设置OTA版本号成功\r\n");
+                    printf("设置当前版本号成功\r\n");
                     break;
                 }else{
                     printf("版本号格式错误\r\n");
@@ -116,6 +135,12 @@ void App_Version_Rollback(void)
             //擦除标志位
             HAL_Delay(100);
           AT24C02_WriteByte(CHECK_UPDATE_ADDR,BOOT_NO_UPDATE);
+          HAL_Delay(100);
+          //Flash_VER_Read(FLASH_META1_ADDR);
+          Current_VER_Write(app_ver);
+          HAL_Delay(100);
+          Igde_and_update_count_rst();
+
           printf("rollback app ok\r\n");
         }else{
             //失败进入出厂程序
@@ -130,8 +155,8 @@ void App_Version_Rollback(void)
     {
         printf("\r\n");
         printf("[1]串口IAP下载\r\n");
-        printf("[2]设置固件版本号\r\n");
-        printf("[3]查询OTA版本号\r\n");
+        printf("[2]设置当前固件版本号\r\n");
+        printf("[3]查询固件版本号\r\n");
         printf("[4]设置Onenet信息\r\n");
         printf("[5]查询Onenet信息\r\n");
         printf("[6]回退版本\r\n");
@@ -148,10 +173,12 @@ void App_Version_Rollback(void)
            OTA_VER_Set();
             break;
         case '3':
-            OTA_VER_Read();
-            printf("当前OTA版本号:%s\r\n",OTA_current_version);
-            OTA_InfoCB_Read();
-            printf("更新区OTA版本号:%s\r\n",ota_info.ota_ver);
+            Current_VER_Read();
+            printf("当前固件版本号:%s\r\n",OTA_current_version);
+            Flash_VER_Read(FLASH_META1_ADDR);
+            printf("备份区固件版本号:%s,固件CRC:0x%08x,固件大小:%d字节\r\n",firm_info.firm_ver,firm_info.firm_crc,firm_info.firm_size);
+            Flash_VER_Read(FLASH_META2_ADDR);
+            printf("更新区固件版本号:%s,固件CRC:0x%08x,固件大小:%d字节\r\n",firm_info.firm_ver,firm_info.firm_crc,firm_info.firm_size);
             break;
         case '4':
             Onenet_Info_Set();
@@ -244,7 +271,8 @@ void App_res_bootloader_run_crc(void)
          {
              app_rec_crc=(uint32_t)crc_value;
              printf("crc:0x%08x\r\n",app_rec_crc);
-             boot_status=BOOTLOADER_STATUS_RUN;
+             boot_status=BOOTLOADER_STATUS_INIT_VER;
+             printf("send 'start:ver' to start\r\n");
          }
          else
          {
@@ -256,19 +284,53 @@ void App_res_bootloader_run_crc(void)
      {
          printf("data error\r\n");
      }
+     memset(app_rec_start_buff, 0, rec_buff_len);
      }
 }
 
 
-uint8_t write_data_buff[257]={0};
-uint8_t w25q64_meta_buff[8]={0};
-void App_backup_change_boot_mode(uint32_t app_id)
+void App_res_bootloader_run_ver(void)
+{
+    //使用非中断接收
+     HAL_UARTEx_ReceiveToIdle(&huart1,app_rec_start_buff,rec_buff_len,&app_rec_start_len,HAL_MAX_DELAY);
+     if(app_rec_start_len>0 )
+     {
+     char *start_str=strstr((const char *)app_rec_start_buff,"start:");
+     if(start_str!=NULL)
+     {
+        if(sscanf(start_str,"start:%4s",app_rec_ver)==1)
+         {
+             printf("ver:%s\r\n",app_rec_ver);
+             boot_status=BOOTLOADER_STATUS_RUN;
+         }
+         else
+         {
+            printf("ver error\r\n");
+         }
+     }
+     else
+     {
+         printf("data error\r\n");
+     }
+     memset(app_rec_start_buff, 0, rec_buff_len);
+     }
+}
+
+
+
+uint8_t App_backup_change_boot_mode(uint32_t app_id)
 {
     //1.1擦除足够空间
-   uint16_t sertor_erase_count=(app_rec_total_len/4096)+2;
-   for (uint16_t i = 0; i < sertor_erase_count; i++)
+   uint16_t block_erase_count=(app_rec_total_len/(4096*16))+2;
+//    if(block_erase_count>W25QXX_TYPE)
+//    {
+//          printf("app too large to backup\r\n");
+//          NVIC_SystemReset();
+//          return 1;
+//    }
+   for (uint16_t i = 0; i < block_erase_count; i++)
    {
-     Int_w25q64_erase_sector((uint8_t)(app_id>>16),i);
+     Int_w25q64_erase_block((uint8_t)((app_id>>16)+i));
    }
    //1.2写入元数据
    w25q64_meta_buff[0]=(app_rec_crc>>24)&0xFF;
@@ -279,10 +341,21 @@ void App_backup_change_boot_mode(uint32_t app_id)
    w25q64_meta_buff[5]=(app_rec_total_len>>16)&0xFF;
    w25q64_meta_buff[6]=(app_rec_total_len>>8)&0xFF;
    w25q64_meta_buff[7]=app_rec_total_len&0xFF;
-   Int_w25q64_write_data_with_32addr(app_id,w25q64_meta_buff,8);
+   w25q64_meta_buff[8]=app_rec_ver[0];
+   w25q64_meta_buff[9]=app_rec_ver[1];
+   w25q64_meta_buff[10]=app_rec_ver[2];
+   w25q64_meta_buff[11]=app_rec_ver[3];
+   w25q64_meta_buff[12]=app_rec_ver[4];
+   w25q64_meta_buff[13]=app_rec_ver[5];
+   w25q64_meta_buff[14]=app_rec_ver[6];
+   w25q64_meta_buff[15]=app_rec_ver[7];
+
+   Int_w25q64_write_data_with_32addr(app_id,w25q64_meta_buff,16);
    uint16_t write_len=0;
    uint16_t write_tmp_len=0;
-   
+   uint32_t crc_val=0;
+   __HAL_CRC_DR_RESET(&hcrc);
+
    while(write_len<app_rec_total_len)
    {
     if(app_rec_total_len-write_len>=256)
@@ -297,9 +370,16 @@ void App_backup_change_boot_mode(uint32_t app_id)
     {
         write_data_buff[i]=*(__IO uint8_t*)(APP_START_ADDR+write_len+i);
     }
-    Int_w25q64_write_data_with_32addr((app_id|0x1000)+write_len,write_data_buff,write_tmp_len);
+    crc_val=HAL_CRC_Accumulate(&hcrc,(uint32_t*)write_data_buff,(write_tmp_len+3)/4);
+    Int_w25q64_write_data_with_32addr((app_id+0x10000)+write_len,write_data_buff,write_tmp_len);
     write_len+=write_tmp_len;
    }
+   if(crc_val!=app_rec_crc)
+   {
+        printf("crc error\r\n");
+        return 1;
+   }
+   return 0;
 }
  /**
   * @brief 接收用户数据
@@ -362,6 +442,7 @@ uint8_t eeprom_buff[4]={0};
   */
  void App_res_bootloader_work(void)
  {
+    uint8_t back_count=0;
     while (1)
     {
         switch (boot_status)
@@ -372,6 +453,9 @@ uint8_t eeprom_buff[4]={0};
          break;
      case BOOTLOADER_STATUS_INIT_CRC:
          App_res_bootloader_run_crc();
+         break;
+    case BOOTLOADER_STATUS_INIT_VER:
+         App_res_bootloader_run_ver();
          break;
      case BOOTLOADER_STATUS_RUN:        
          Int_bootloader_erase_flash(APP_START_ADDR,(APP_END_ADDR-APP_START_ADDR)/FLASH_PAGE_SIZE);
@@ -389,6 +473,7 @@ uint8_t eeprom_buff[4]={0};
          if(App_res_bootloader_check_data())
          {
              printf("app rec error,reset\r\n");
+             NVIC_SystemReset();
              return;
          }
          break;
@@ -397,14 +482,28 @@ uint8_t eeprom_buff[4]={0};
          printf("backing up...\r\n");
          AT24C02_WriteByte(CHECK_UPDATE_ADDR,BOOT_BACKUP);
          HAL_Delay(1000);
-         App_backup_change_boot_mode(FLASH_META1_ADDR);
+         
+         while(App_backup_change_boot_mode(FLASH_META1_ADDR))
+            {
+                HAL_Delay(100);
+                printf("backup error,try again\r\n");
+                back_count++;
+                if(back_count>3)
+                {
+                    printf("backup failed,reset\r\n");
+                    NVIC_SystemReset();
+                }
+            }
+         //App_backup_change_boot_mode(FLASH_META1_ADDR);
          //测试用
         //   eeprom_buff[0]=BOOT_UPDATE;
         //   eeprom_buff[1]=((uint8_t)(CHECK_KEY>>8)&0xFF);
         //   eeprom_buff[2]=(uint8_t)(CHECK_KEY&0xFF);
         //   eeprom_buff[3]=0x00;
         //   AT24C02_WriteBytes(CHECK_UPDATE_ADDR,eeprom_buff,4);
-         AT24C02_WriteByte(CHECK_UPDATE_ADDR,BOOT_NO_UPDATE);////////手脚
+         AT24C02_WriteByte(CHECK_UPDATE_ADDR,BOOT_NO_UPDATE);
+         HAL_Delay(100);
+         Current_VER_Write(app_rec_ver);
          printf("write w25q64 ok\r\n");
          boot_status=BOOTLOADER_STATUS_JUMP_APP;
          break;

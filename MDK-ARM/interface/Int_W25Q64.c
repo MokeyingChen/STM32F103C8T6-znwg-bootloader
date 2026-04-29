@@ -137,3 +137,16 @@ void Int_w25q64_erase_sector(uint8_t block,uint8_t sector)
     Int_w25q64_stop();
     Int_w25q64_wait_busy();
 }
+
+void Int_w25q64_erase_block(uint8_t block)
+{
+    Int_w25q64_write_enable();
+    Int_w25q64_start();
+    Int_w25q64_write_byte(W25Q64_ERASE_BLOCK);
+    uint32_t addr_24=(uint32_t)block<<16;
+    Int_w25q64_write_byte((uint8_t)(addr_24>>16)&0xFF);
+    Int_w25q64_write_byte((uint8_t)(addr_24>>8)&0xFF);
+    Int_w25q64_write_byte((uint8_t)addr_24&0xFF);
+    Int_w25q64_stop();
+    Int_w25q64_wait_busy();
+}

@@ -6,10 +6,10 @@
 #include "Int_bootloader.h"
 #include "App_reset.h"
 
-
 extern uint8_t meta_app_buff[9];
 extern uint32_t app_crc;
 extern uint32_t app_size;
+
 //
 extern uint8_t flash_data_buff[1025];
 
@@ -23,6 +23,10 @@ extern uint8_t flash_data_buff[1025];
 
 //#define APP_LED3_5000_CRC 0x75b7d931
 //#define APP_LED3_5000_BIN 4172
+
+//#define APP_LED_6000_CRC 0x285e878c
+//#define APP_LED_6000_BIN 4172
+//#define APP_LED_6000_VER V1.0
 
 /*                       at24c02                                 */
 

@@ -9,7 +9,7 @@
 #define UART_RX_BUFF_LEN 512
 
 //程序写入地址 =>  B区20K A区(64-20)K
-#define APP_START_ADDR 0x08005000
+#define APP_START_ADDR 0x08006000
 #define APP_END_ADDR 0x08010000
 #define STACK_ADDR 0x20000000
 
@@ -27,18 +27,18 @@
 
 //程序存储判断
 #define APP_START_ADDR_MIN 0x001000
-#define APP_SIZE_MAX 0xB000
+#define APP_SIZE_MAX APP_END_ADDR-APP_START_ADDR
 #define APP_SIZE_MIN 500
 
 //w25q64备份区  元数据存储地址    放到第0块第0个扇区
-#define FLASH_META1_ADDR 0x000000
+#define FLASH_META1_ADDR 0x000000|((0)<<16)
 //w25q64备份区  应用程序存储地址  放到第0块第一个扇区
-#define FLASH_APP1_ADDR 0x001000
+#define FLASH_APP1_ADDR 0x000000|((0+1)<<16)
 
-//w25q64下载区  元数据存储地址    放到第1块第0个扇区
-#define FLASH_META2_ADDR 0x010000
-//w25q64下载区  应用程序存储地址  存放到第1块第一个扇区
-#define FLASH_APP2_ADDR 0x011000
+//w25q64下载区  元数据存储地址    放到第中间块第0个扇区
+#define FLASH_META2_ADDR 0x000000|(W25QXX_TYPE<<16)
+//w25q64下载区  应用程序存储地址  存放到第中间块第一个扇区
+#define FLASH_APP2_ADDR 0x000000|((W25QXX_TYPE+1)<<16)
 
 
 
