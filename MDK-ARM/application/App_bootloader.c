@@ -101,14 +101,13 @@ uint8_t flash_data_buff[1025]={0};
 //校验应用程序元数据信息
  uint8_t App_update_check_meta_data(uint32_t app_addr)
 {
-    Int_w25q64_read_data_with_32addr( app_addr,meta_app_buff,8);
-    app_crc=(meta_app_buff[0]<<24)|(meta_app_buff[1]<<16)|(meta_app_buff[2]<<8)|meta_app_buff[3];
-    app_size=(meta_app_buff[4]<<24)|(meta_app_buff[5]<<16)|(meta_app_buff[6]<<8)|meta_app_buff[7];
-    for(uint8_t i=0;i<OTA_VER_MAX_LEN;i++)
-    {
-        app_ver[i]=meta_app_buff[i+8];
-    }
-    
+    FIRMWARE_InfoCB meta_app_info;
+    Int_w25q64_read_data_with_32addr( app_addr,(uint8_t*)&meta_app_info,FIRM_INFOCB_SIZE);
+    app_crc=meta_app_info.firm_crc;
+    app_size=meta_app_info.firm_size;
+    memset(app_ver,0,OTA_VER_MAX_LEN);
+    memcpy(app_ver, meta_app_info.firm_ver, OTA_VER_MAX_LEN);
+
     // if(app_addr<APP_START_ADDR_MIN)
     // {
     //     printf("app start addr error\r\n");
@@ -120,7 +119,7 @@ uint8_t flash_data_buff[1025]={0};
         return 1;
     }
     //读程序判断2个字节
-    Int_w25q64_read_data_with_32addr( app_addr|0x001000,meta_app_buff,8);
+    Int_w25q64_read_data_with_32addr( app_addr+0x010000,meta_app_buff,8);
     //1.1校验栈顶地址
     uint32_t app_stack_ptr=meta_app_buff[0]|(meta_app_buff[1]<<8)|(meta_app_buff[2]<<16)|(meta_app_buff[3]<<24);
     uint32_t app_reset_handle=meta_app_buff[4]|(meta_app_buff[5]<<8)|(meta_app_buff[6]<<16)|(meta_app_buff[7]<<24);
@@ -157,7 +156,7 @@ uint8_t flash_data_buff[1025]={0};
     while(app_size_left>=FLASH_PAGE_SIZE)
     {
         write_data_size=app_size-app_size_left;
-        Int_w25q64_read_data_with_32addr( (app_addr|0x001000)+write_data_size,flash_data_buff,FLASH_PAGE_SIZE);
+        Int_w25q64_read_data_with_32addr( (app_addr+0x010000)+write_data_size,flash_data_buff,FLASH_PAGE_SIZE);
         app_size_left-=FLASH_PAGE_SIZE;
         for (uint16_t i = 0; i < FLASH_PAGE_SIZE; i += 2)
         {   
@@ -171,7 +170,7 @@ uint8_t flash_data_buff[1025]={0};
     if(app_size_left>0)
     {
         write_data_size=app_size-app_size_left;
-        Int_w25q64_read_data_with_32addr( (app_addr|0x001000)+write_data_size,flash_data_buff,app_size_left);
+        Int_w25q64_read_data_with_32addr( (app_addr+0x010000)+write_data_size,flash_data_buff,app_size_left);
         for (uint16_t i = 0; i < app_size_left; i += 2)
         {
             if (i + 1 < app_size_left)

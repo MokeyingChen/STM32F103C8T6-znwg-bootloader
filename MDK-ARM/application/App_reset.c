@@ -3,7 +3,7 @@
 extern uint8_t app_boot_update_status;
 
 uint8_t write_data_buff[257]={0};
-uint8_t w25q64_meta_buff[17]={0};
+//uint8_t w25q64_meta_buff[17]={0};
 
  uint8_t app_rec_start_buff[rec_buff_len]={0};
  uint16_t app_rec_start_len=0;
@@ -68,10 +68,10 @@ void Onenet_Info_Printf(void)
 
 void Flash_VER_Read(uint32_t addr)
 {
-    Int_w25q64_read_data_with_32addr( addr,w25q64_meta_buff,FIRM_INFOCB_SIZE);
-    firm_info.firm_crc=(w25q64_meta_buff[0]<<24)|(w25q64_meta_buff[1]<<16)|(w25q64_meta_buff[2]<<8)|w25q64_meta_buff[3];
-    firm_info.firm_size=(w25q64_meta_buff[4]<<24)|(w25q64_meta_buff[5]<<16)|(w25q64_meta_buff[6]<<8)|w25q64_meta_buff[7];
-    memcpy(firm_info.firm_ver,w25q64_meta_buff+8,OTA_VER_MAX_LEN);
+    Int_w25q64_read_data_with_32addr( addr,(uint8_t*)&firm_info,FIRM_INFOCB_SIZE);
+    // firm_info.firm_crc=(w25q64_meta_buff[0]<<24)|(w25q64_meta_buff[1]<<16)|(w25q64_meta_buff[2]<<8)|w25q64_meta_buff[3];
+    // firm_info.firm_size=(w25q64_meta_buff[4]<<24)|(w25q64_meta_buff[5]<<16)|(w25q64_meta_buff[6]<<8)|w25q64_meta_buff[7];
+    // memcpy(firm_info.firm_ver,w25q64_meta_buff+8,OTA_VER_MAX_LEN);
     
 }
 
@@ -145,6 +145,7 @@ void App_Version_Rollback(void)
         }else{
             //失败进入出厂程序
             printf("rollback app failed\r\n");
+            app_boot_update_status=BOOT_RESET;
         }
 }
 
@@ -333,24 +334,29 @@ uint8_t App_backup_change_boot_mode(uint32_t app_id)
      Int_w25q64_erase_block((uint8_t)((app_id>>16)+i));
    }
    //1.2写入元数据
-   w25q64_meta_buff[0]=(app_rec_crc>>24)&0xFF;
-   w25q64_meta_buff[1]=(app_rec_crc>>16)&0xFF;
-   w25q64_meta_buff[2]=(app_rec_crc>>8)&0xFF;
-   w25q64_meta_buff[3]=(app_rec_crc)&0xFF;////////////////////////手脚
-   w25q64_meta_buff[4]=(app_rec_total_len>>24)&0xFF;
-   w25q64_meta_buff[5]=(app_rec_total_len>>16)&0xFF;
-   w25q64_meta_buff[6]=(app_rec_total_len>>8)&0xFF;
-   w25q64_meta_buff[7]=app_rec_total_len&0xFF;
-   w25q64_meta_buff[8]=app_rec_ver[0];
-   w25q64_meta_buff[9]=app_rec_ver[1];
-   w25q64_meta_buff[10]=app_rec_ver[2];
-   w25q64_meta_buff[11]=app_rec_ver[3];
-   w25q64_meta_buff[12]=app_rec_ver[4];
-   w25q64_meta_buff[13]=app_rec_ver[5];
-   w25q64_meta_buff[14]=app_rec_ver[6];
-   w25q64_meta_buff[15]=app_rec_ver[7];
+//    w25q64_meta_buff[0]=(app_rec_crc>>24)&0xFF;
+//    w25q64_meta_buff[1]=(app_rec_crc>>16)&0xFF;
+//    w25q64_meta_buff[2]=(app_rec_crc>>8)&0xFF;
+//    w25q64_meta_buff[3]=(app_rec_crc)&0xFF;////////////////////////手脚
+//    w25q64_meta_buff[4]=(app_rec_total_len>>24)&0xFF;
+//    w25q64_meta_buff[5]=(app_rec_total_len>>16)&0xFF;
+//    w25q64_meta_buff[6]=(app_rec_total_len>>8)&0xFF;
+//    w25q64_meta_buff[7]=app_rec_total_len&0xFF;
+//    w25q64_meta_buff[8]=app_rec_ver[0];
+//    w25q64_meta_buff[9]=app_rec_ver[1];
+//    w25q64_meta_buff[10]=app_rec_ver[2];
+//    w25q64_meta_buff[11]=app_rec_ver[3];
+//    w25q64_meta_buff[12]=app_rec_ver[4];
+//    w25q64_meta_buff[13]=app_rec_ver[5];
+//    w25q64_meta_buff[14]=app_rec_ver[6];
+//    w25q64_meta_buff[15]=app_rec_ver[7];
 
-   Int_w25q64_write_data_with_32addr(app_id,w25q64_meta_buff,16);
+      firm_info.firm_crc=app_rec_crc;
+      firm_info.firm_size=app_rec_total_len;
+      memset(firm_info.firm_ver, 0, OTA_VER_MAX_LEN);
+      memcpy(firm_info.firm_ver,app_rec_ver,OTA_VER_MAX_LEN);
+
+   Int_w25q64_write_data_with_32addr(app_id,(uint8_t*)&firm_info,FIRM_INFOCB_SIZE);
    uint16_t write_len=0;
    uint16_t write_tmp_len=0;
    uint32_t crc_val=0;

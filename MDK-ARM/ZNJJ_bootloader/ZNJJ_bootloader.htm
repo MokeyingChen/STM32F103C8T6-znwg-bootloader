@@ -3,11 +3,11 @@
 <title>Static Call Graph - [ZNJJ_bootloader\ZNJJ_bootloader.axf]</title></head>
 <body><HR>
 <H1>Static Call Graph for image ZNJJ_bootloader\ZNJJ_bootloader.axf</H1><HR>
-<BR><P>#&#060CALLGRAPH&#062# ARM Linker, 5060960: Last Updated: Sun Apr 26 22:40:59 2026
+<BR><P>#&#060CALLGRAPH&#062# ARM Linker, 5060960: Last Updated: Wed Apr 29 22:41:55 2026
 <BR><P>
 <H3>Maximum Stack Usage =        280 bytes + Unknown(Cycles, Untraceable Function Pointers)</H3><H3>
 Call chain for Maximum Stack Depth:</H3>
-main &rArr; App_bootloader_jump_app &rArr; App_bootloader_jump_boot &rArr; Bootloader_Info &rArr; Onenet_Info_Set &rArr; __0sscanf &rArr; __vfscanf_char &rArr; __vfscanf &rArr; _scanf_string
+main &rArr; App_bootloader_jump_app &rArr; App_bootloader_jump_boot &rArr; Bootloader_Info &rArr; App_Version_Rollback &rArr; App_update_write_app_flash &rArr; App_update_check_meta_data &rArr; Int_w25q64_read_data_with_32addr &rArr; Int_w25q64_wait_busy &rArr; Int_w25q64_read_byte &rArr; HAL_SPI_Receive &rArr; HAL_SPI_TransmitReceive &rArr; SPI_EndRxTxTransaction &rArr; SPI_WaitFlagStateUntilTimeout
 <P>
 <H3>
 Mutually Recursive functions
@@ -459,8 +459,8 @@ Global Symbols
 <LI><a href="#[82]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;OTA_VER_Set
 </UL>
 
-<P><STRONG><a name="[5b]"></a>App_Version_Rollback</STRONG> (Thumb, 78 bytes, Stack size 8 bytes, app_reset.o(i.App_Version_Rollback))
-<BR><BR>[Stack]<UL><LI>Max Depth = 240<LI>Call Chain = App_Version_Rollback &rArr; App_update_write_app_flash &rArr; App_update_check_meta_data &rArr; Int_w25q64_read_data_with_32addr &rArr; Int_w25q64_wait_busy &rArr; Int_w25q64_read_byte &rArr; HAL_SPI_Receive &rArr; HAL_SPI_TransmitReceive &rArr; SPI_EndRxTxTransaction &rArr; SPI_WaitFlagStateUntilTimeout
+<P><STRONG><a name="[5b]"></a>App_Version_Rollback</STRONG> (Thumb, 88 bytes, Stack size 8 bytes, app_reset.o(i.App_Version_Rollback))
+<BR><BR>[Stack]<UL><LI>Max Depth = 256<LI>Call Chain = App_Version_Rollback &rArr; App_update_write_app_flash &rArr; App_update_check_meta_data &rArr; Int_w25q64_read_data_with_32addr &rArr; Int_w25q64_wait_busy &rArr; Int_w25q64_read_byte &rArr; HAL_SPI_Receive &rArr; HAL_SPI_TransmitReceive &rArr; SPI_EndRxTxTransaction &rArr; SPI_WaitFlagStateUntilTimeout
 </UL>
 <BR>[Calls]<UL><LI><a href="#[5a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_Delay
 <LI><a href="#[5f]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Igde_and_update_count_rst
@@ -475,7 +475,7 @@ Global Symbols
 <LI><a href="#[6a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Bootloader_Info
 </UL>
 
-<P><STRONG><a name="[60]"></a>App_backup_change_boot_mode</STRONG> (Thumb, 236 bytes, Stack size 24 bytes, app_reset.o(i.App_backup_change_boot_mode))
+<P><STRONG><a name="[60]"></a>App_backup_change_boot_mode</STRONG> (Thumb, 188 bytes, Stack size 24 bytes, app_reset.o(i.App_backup_change_boot_mode))
 <BR><BR>[Stack]<UL><LI>Max Depth = 208<LI>Call Chain = App_backup_change_boot_mode &rArr; Int_w25q64_write_data_with_32addr &rArr; Int_w25q64_write_enable &rArr; Int_w25q64_wait_busy &rArr; Int_w25q64_read_byte &rArr; HAL_SPI_Receive &rArr; HAL_SPI_TransmitReceive &rArr; SPI_EndRxTxTransaction &rArr; SPI_WaitFlagStateUntilTimeout
 </UL>
 <BR>[Calls]<UL><LI><a href="#[63]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_CRC_Accumulate
@@ -509,7 +509,7 @@ Global Symbols
 </UL>
 
 <P><STRONG><a name="[66]"></a>App_bootloader_jump_app</STRONG> (Thumb, 62 bytes, Stack size 8 bytes, app_bootloader.o(i.App_bootloader_jump_app))
-<BR><BR>[Stack]<UL><LI>Max Depth = 280<LI>Call Chain = App_bootloader_jump_app &rArr; App_bootloader_jump_boot &rArr; Bootloader_Info &rArr; Onenet_Info_Set &rArr; __0sscanf &rArr; __vfscanf_char &rArr; __vfscanf &rArr; _scanf_string
+<BR><BR>[Stack]<UL><LI>Max Depth = 280<LI>Call Chain = App_bootloader_jump_app &rArr; App_bootloader_jump_boot &rArr; Bootloader_Info &rArr; App_Version_Rollback &rArr; App_update_write_app_flash &rArr; App_update_check_meta_data &rArr; Int_w25q64_read_data_with_32addr &rArr; Int_w25q64_wait_busy &rArr; Int_w25q64_read_byte &rArr; HAL_SPI_Receive &rArr; HAL_SPI_TransmitReceive &rArr; SPI_EndRxTxTransaction &rArr; SPI_WaitFlagStateUntilTimeout
 </UL>
 <BR>[Calls]<UL><LI><a href="#[5a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_Delay
 <LI><a href="#[5b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;App_Version_Rollback
@@ -521,7 +521,7 @@ Global Symbols
 </UL>
 
 <P><STRONG><a name="[68]"></a>App_bootloader_jump_boot</STRONG> (Thumb, 26 bytes, Stack size 8 bytes, app_bootloader.o(i.App_bootloader_jump_boot))
-<BR><BR>[Stack]<UL><LI>Max Depth = 272<LI>Call Chain = App_bootloader_jump_boot &rArr; Bootloader_Info &rArr; Onenet_Info_Set &rArr; __0sscanf &rArr; __vfscanf_char &rArr; __vfscanf &rArr; _scanf_string
+<BR><BR>[Stack]<UL><LI>Max Depth = 272<LI>Call Chain = App_bootloader_jump_boot &rArr; Bootloader_Info &rArr; App_Version_Rollback &rArr; App_update_write_app_flash &rArr; App_update_check_meta_data &rArr; Int_w25q64_read_data_with_32addr &rArr; Int_w25q64_wait_busy &rArr; Int_w25q64_read_byte &rArr; HAL_SPI_Receive &rArr; HAL_SPI_TransmitReceive &rArr; SPI_EndRxTxTransaction &rArr; SPI_WaitFlagStateUntilTimeout
 </UL>
 <BR>[Calls]<UL><LI><a href="#[69]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_GPIO_WritePin
 <LI><a href="#[6a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Bootloader_Info
@@ -530,7 +530,7 @@ Global Symbols
 </UL>
 
 <P><STRONG><a name="[6b]"></a>App_bootloader_update</STRONG> (Thumb, 262 bytes, Stack size 8 bytes, app_bootloader.o(i.App_bootloader_update))
-<BR><BR>[Stack]<UL><LI>Max Depth = 248<LI>Call Chain = App_bootloader_update &rArr; App_Version_Rollback &rArr; App_update_write_app_flash &rArr; App_update_check_meta_data &rArr; Int_w25q64_read_data_with_32addr &rArr; Int_w25q64_wait_busy &rArr; Int_w25q64_read_byte &rArr; HAL_SPI_Receive &rArr; HAL_SPI_TransmitReceive &rArr; SPI_EndRxTxTransaction &rArr; SPI_WaitFlagStateUntilTimeout
+<BR><BR>[Stack]<UL><LI>Max Depth = 264<LI>Call Chain = App_bootloader_update &rArr; App_Version_Rollback &rArr; App_update_write_app_flash &rArr; App_update_check_meta_data &rArr; Int_w25q64_read_data_with_32addr &rArr; Int_w25q64_wait_busy &rArr; Int_w25q64_read_byte &rArr; HAL_SPI_Receive &rArr; HAL_SPI_TransmitReceive &rArr; SPI_EndRxTxTransaction &rArr; SPI_WaitFlagStateUntilTimeout
 </UL>
 <BR>[Calls]<UL><LI><a href="#[5a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_Delay
 <LI><a href="#[5f]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Igde_and_update_count_rst
@@ -658,8 +658,8 @@ Global Symbols
 <LI><a href="#[5b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;App_Version_Rollback
 </UL>
 
-<P><STRONG><a name="[7d]"></a>App_update_check_meta_data</STRONG> (Thumb, 164 bytes, Stack size 16 bytes, app_bootloader.o(i.App_update_check_meta_data))
-<BR><BR>[Stack]<UL><LI>Max Depth = 192<LI>Call Chain = App_update_check_meta_data &rArr; Int_w25q64_read_data_with_32addr &rArr; Int_w25q64_wait_busy &rArr; Int_w25q64_read_byte &rArr; HAL_SPI_Receive &rArr; HAL_SPI_TransmitReceive &rArr; SPI_EndRxTxTransaction &rArr; SPI_WaitFlagStateUntilTimeout
+<P><STRONG><a name="[7d]"></a>App_update_check_meta_data</STRONG> (Thumb, 126 bytes, Stack size 32 bytes, app_bootloader.o(i.App_update_check_meta_data))
+<BR><BR>[Stack]<UL><LI>Max Depth = 208<LI>Call Chain = App_update_check_meta_data &rArr; Int_w25q64_read_data_with_32addr &rArr; Int_w25q64_wait_busy &rArr; Int_w25q64_read_byte &rArr; HAL_SPI_Receive &rArr; HAL_SPI_TransmitReceive &rArr; SPI_EndRxTxTransaction &rArr; SPI_WaitFlagStateUntilTimeout
 </UL>
 <BR>[Calls]<UL><LI><a href="#[7e]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Int_w25q64_read_data_with_32addr
 <LI><a href="#[59]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__2printf
@@ -667,8 +667,8 @@ Global Symbols
 <BR>[Called By]<UL><LI><a href="#[5c]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;App_update_write_app_flash
 </UL>
 
-<P><STRONG><a name="[5c]"></a>App_update_write_app_flash</STRONG> (Thumb, 194 bytes, Stack size 40 bytes, app_bootloader.o(i.App_update_write_app_flash))
-<BR><BR>[Stack]<UL><LI>Max Depth = 232<LI>Call Chain = App_update_write_app_flash &rArr; App_update_check_meta_data &rArr; Int_w25q64_read_data_with_32addr &rArr; Int_w25q64_wait_busy &rArr; Int_w25q64_read_byte &rArr; HAL_SPI_Receive &rArr; HAL_SPI_TransmitReceive &rArr; SPI_EndRxTxTransaction &rArr; SPI_WaitFlagStateUntilTimeout
+<P><STRONG><a name="[5c]"></a>App_update_write_app_flash</STRONG> (Thumb, 190 bytes, Stack size 40 bytes, app_bootloader.o(i.App_update_write_app_flash))
+<BR><BR>[Stack]<UL><LI>Max Depth = 248<LI>Call Chain = App_update_write_app_flash &rArr; App_update_check_meta_data &rArr; Int_w25q64_read_data_with_32addr &rArr; Int_w25q64_wait_busy &rArr; Int_w25q64_read_byte &rArr; HAL_SPI_Receive &rArr; HAL_SPI_TransmitReceive &rArr; SPI_EndRxTxTransaction &rArr; SPI_WaitFlagStateUntilTimeout
 </UL>
 <BR>[Calls]<UL><LI><a href="#[7f]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_FLASH_Unlock
 <LI><a href="#[80]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_FLASH_Program
@@ -682,7 +682,7 @@ Global Symbols
 </UL>
 
 <P><STRONG><a name="[6a]"></a>Bootloader_Info</STRONG> (Thumb, 208 bytes, Stack size 8 bytes, app_reset.o(i.Bootloader_Info))
-<BR><BR>[Stack]<UL><LI>Max Depth = 264<LI>Call Chain = Bootloader_Info &rArr; Onenet_Info_Set &rArr; __0sscanf &rArr; __vfscanf_char &rArr; __vfscanf &rArr; _scanf_string
+<BR><BR>[Stack]<UL><LI>Max Depth = 264<LI>Call Chain = Bootloader_Info &rArr; App_Version_Rollback &rArr; App_update_write_app_flash &rArr; App_update_check_meta_data &rArr; Int_w25q64_read_data_with_32addr &rArr; Int_w25q64_wait_busy &rArr; Int_w25q64_read_byte &rArr; HAL_SPI_Receive &rArr; HAL_SPI_TransmitReceive &rArr; SPI_EndRxTxTransaction &rArr; SPI_WaitFlagStateUntilTimeout
 </UL>
 <BR>[Calls]<UL><LI><a href="#[7c]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__NVIC_SystemReset
 <LI><a href="#[5b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;App_Version_Rollback
@@ -755,8 +755,8 @@ Global Symbols
 <LI><a href="#[80]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_FLASH_Program
 </UL>
 
-<P><STRONG><a name="[84]"></a>Flash_VER_Read</STRONG> (Thumb, 70 bytes, Stack size 8 bytes, app_reset.o(i.Flash_VER_Read))
-<BR><BR>[Stack]<UL><LI>Max Depth = 184<LI>Call Chain = Flash_VER_Read &rArr; Int_w25q64_read_data_with_32addr &rArr; Int_w25q64_wait_busy &rArr; Int_w25q64_read_byte &rArr; HAL_SPI_Receive &rArr; HAL_SPI_TransmitReceive &rArr; SPI_EndRxTxTransaction &rArr; SPI_WaitFlagStateUntilTimeout
+<P><STRONG><a name="[84]"></a>Flash_VER_Read</STRONG> (Thumb, 8 bytes, Stack size 0 bytes, app_reset.o(i.Flash_VER_Read))
+<BR><BR>[Stack]<UL><LI>Max Depth = 176<LI>Call Chain = Flash_VER_Read &rArr; Int_w25q64_read_data_with_32addr &rArr; Int_w25q64_wait_busy &rArr; Int_w25q64_read_byte &rArr; HAL_SPI_Receive &rArr; HAL_SPI_TransmitReceive &rArr; SPI_EndRxTxTransaction &rArr; SPI_WaitFlagStateUntilTimeout
 </UL>
 <BR>[Calls]<UL><LI><a href="#[7e]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Int_w25q64_read_data_with_32addr
 </UL>
@@ -1508,7 +1508,7 @@ Global Symbols
 <BR>[Address Reference Count : 1]<UL><LI> printf8.o(i.__0printf$8)
 </UL>
 <P><STRONG><a name="[35]"></a>main</STRONG> (Thumb, 46 bytes, Stack size 0 bytes, main.o(i.main))
-<BR><BR>[Stack]<UL><LI>Max Depth = 280<LI>Call Chain = main &rArr; App_bootloader_jump_app &rArr; App_bootloader_jump_boot &rArr; Bootloader_Info &rArr; Onenet_Info_Set &rArr; __0sscanf &rArr; __vfscanf_char &rArr; __vfscanf &rArr; _scanf_string
+<BR><BR>[Stack]<UL><LI>Max Depth = 280<LI>Call Chain = main &rArr; App_bootloader_jump_app &rArr; App_bootloader_jump_boot &rArr; Bootloader_Info &rArr; App_Version_Rollback &rArr; App_update_write_app_flash &rArr; App_update_check_meta_data &rArr; Int_w25q64_read_data_with_32addr &rArr; Int_w25q64_wait_busy &rArr; Int_w25q64_read_byte &rArr; HAL_SPI_Receive &rArr; HAL_SPI_TransmitReceive &rArr; SPI_EndRxTxTransaction &rArr; SPI_WaitFlagStateUntilTimeout
 </UL>
 <BR>[Calls]<UL><LI><a href="#[d1]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;MX_USART1_UART_Init
 <LI><a href="#[d0]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;MX_SPI2_Init
